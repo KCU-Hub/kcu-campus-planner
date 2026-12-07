@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KCU 캠퍼스 플래너</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div><span class="brand">KCU</span> 캠퍼스 플래너</div>
+      <button id="connect">학교 연결</button>
+    </header>
+    <main>
+      <h1>내 학업 일정</h1>
+      <div id="message" role="status"></div>
+      <dialog id="setup">
+        <h2>학교 포털 연결</h2>
+        <p>
+          Chrome에 저장소의 <code>extension</code> 폴더를 로드한 뒤, 확장 팝업에
+          아래 연결 코드를 입력하세요.
+        </p>
+        <input readonly id="token" aria-label="로컬 연결 코드" /><button
+          id="copy"
+        >
+          복사
+        </button>
+        <p>
+          로그인한 포털에서
+          <a
+            href="https://portal.koreacu.ac.kr/ko/portfolio/6core-program/application-status?tab=progress"
+            target="_blank"
+            rel="noreferrer"
+            >비교과 이수현황</a
+          >을 열면 현재 페이지의 활동이 저장됩니다.
+        </p>
+        <button id="close">닫기</button>
+      </dialog>
+      <section class="calendar">
+        <div class="head">
+          <h2 id="month"></h2>
+          <div>
+            <button id="prev" aria-label="이전 달">‹</button>
+            <button id="today">이번 달</button>
+            <button id="next" aria-label="다음 달">›</button>
+          </div>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div id="onDay" aria-live="polite"></div>
+      </section>
+      <section>
+        <div class="head">
+          <h2>활동 기록</h2>
+          <label
+            >보기
+            <select id="filter">
+              <option value="mine">내가 챙기는 활동</option>
+              <option value="notice">모집 공지</option>
+              <option value="program">비교과</option>
+              <option value="exam">시험</option>
+            </select></label
+          >
+        </div>
+        <ul id="list"></ul>
+      </section>
+      <section>
+        <h2>비서 알림</h2>
+        <ul id="alerts"></ul>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

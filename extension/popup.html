@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><title>KCU 플래너 연결</title
+  ><style>
+    body {
+      font: 14px/1.6 system-ui;
+      width: 270px;
+      margin: 18px;
+      color: #173d38;
+    }
+    input:not([type="checkbox"]),
+    button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 8px;
+      margin: 4px 0;
+    }
+    a {
+      color: #00665d;
+    }
+    p {
+      margin: 8px 0;
+    }
+    button {
+      cursor: pointer;
+    }
+  </style>
+  <h2>캠퍼스 플래너 연결</h2>
+  <a href="http://127.0.0.1:3137/" target="_blank">내 플래너 열기</a>
+  <p>플래너의 ‘학교 연결’에서 코드를 복사해 주세요.</p>
+  <label
+    >로컬 연결 코드<input
+      id="token"
+      type="password"
+      autocomplete="off" /></label
+  ><label
+    ><input id="alerts" type="checkbox" /> 변경 사항을 Chrome 알림으로
+    받기</label
+  ><label><input id="auto" type="checkbox" /> 3시간마다 학교 포털 갱신</label
+  ><button id="save">연결 설정 저장</button
+  ><button id="all">학교 전체 갱신</button
+  ><button id="sync">현재 포털 화면 가져오기</button>
+  <p role="status" id="msg"></p>
+  <script src="popup.js"></script>
+</html>

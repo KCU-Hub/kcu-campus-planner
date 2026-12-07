@@ -307,47 +307,54 @@ def course_progress(data):
         return 1
 
 
+def activity_rows(db):
+    result = []
+    courses = {c["activity"]: dict(c) for c in db.execute("SELECT * FROM courses")}
+    for row in db.execute("SELECT * FROM activities ORDER BY seen DESC, rowid"):
+        obj = json.loads(row["payload"])
+        attended = bool(row["attended"] or obj["attended"])
+        surveyed = bool(row["surveyed"] or obj["surveyed"])
+        if obj["kind"] == "program" and attended:
+            task = (
+                "설문 참여 여부 확인"
+                if obj["survey"] and not surveyed
+                else "참여 기록 완료"
+            )
+        else:
+            task = obj["step"]
+        course = courses.get(row["id"])
+        if course and not attended:
+            if course["done"] < course["total"]:
+                task = (
+                    f"동영상 {course['done']}/{course['total']} 완료 · 남은 동영상 수강"
+                )
+            elif obj["survey"] and not surveyed:
+                task = "동영상 수강 완료 · 설문 참여 여부 확인"
+            else:
+                task = "동영상 수강 완료 · 이수조건 확인"
+        result.append(
+            dict(
+                obj,
+                course=course,
+                id=row["id"],
+                followed=bool(row["followed"]),
+                attended=attended,
+                surveyed=surveyed,
+                portalAttended=obj["attended"],
+                portalSurveyed=obj["surveyed"],
+                personalDay=row["personal_day"],
+                next=task,
+                calendarDay=row["personal_day"] or obj["day"],
+                seen=row["seen"],
+            )
+        )
+    return result
+
+
 def agenda():
     with closing(connect()) as db, db:
         db.execute("BEGIN IMMEDIATE")
-        result = []
-        courses = {c["activity"]: dict(c) for c in db.execute("SELECT * FROM courses")}
-        for row in db.execute("SELECT * FROM activities ORDER BY seen DESC, rowid"):
-            obj = json.loads(row["payload"])
-            attended = bool(row["attended"] or obj["attended"])
-            surveyed = bool(row["surveyed"] or obj["surveyed"])
-            if obj["kind"] == "program" and attended:
-                task = (
-                    "설문 참여 여부 확인"
-                    if obj["survey"] and not surveyed
-                    else "참여 기록 완료"
-                )
-            else:
-                task = obj["step"]
-            course = courses.get(row["id"])
-            if course and not attended:
-                if course["done"] < course["total"]:
-                    task = f"동영상 {course['done']}/{course['total']} 완료 · 남은 동영상 수강"
-                elif obj["survey"] and not surveyed:
-                    task = "동영상 수강 완료 · 설문 참여 여부 확인"
-                else:
-                    task = "동영상 수강 완료 · 이수조건 확인"
-            result.append(
-                dict(
-                    obj,
-                    course=course,
-                    id=row["id"],
-                    followed=bool(row["followed"]),
-                    attended=attended,
-                    surveyed=surveyed,
-                    portalAttended=obj["attended"],
-                    portalSurveyed=obj["surveyed"],
-                    personalDay=row["personal_day"],
-                    next=task,
-                    calendarDay=row["personal_day"] or obj["day"],
-                    seen=row["seen"],
-                )
-            )
+        result = activity_rows(db)
         upcoming(db, result, datetime.now(KST).date())
         alerts = [
             dict(row)

@@ -40,7 +40,15 @@ async def main():
         async with stdio_client(server) as streams, ClientSession(*streams) as session:
             await session.initialize()
             names = {tool.name for tool in (await session.list_tools()).tools}
-            assert names == {"list_activities", "follow_activity", "list_alerts"}
+            assert names == {
+                "list_activities",
+                "follow_activity",
+                "list_alerts",
+                "get_assignment",
+                "set_assignment",
+                "list_suggestions",
+                "resolve_suggestion",
+            }
             result = await session.call_tool(
                 "list_activities", {"kind": "notice", "followed_only": False}
             )
@@ -54,7 +62,7 @@ async def main():
             assert not result.isError
             assert planner.agenda()["activities"][0]["calendarDay"] == "2026-12-12"
             assert not (await session.call_tool("list_alerts", {})).isError
-            print("MCP 도구 3종 조회 및 개인 캘린더 반영 확인")
+            print("MCP 도구 목록 조회 및 개인 캘린더 반영 확인")
 
 
 if __name__ == "__main__":
